@@ -1,10 +1,10 @@
 torch 2.6.0+cu124 threads 2
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 6 files:  33%|███▎      | 2/6 [00:00<00:00, 18.71it/s]Fetching 6 files:  67%|██████▋   | 4/6 [00:01<00:00,  3.47it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:09<00:02,  2.70s/it]Fetching 6 files: 100%|██████████| 6/6 [00:11<00:00,  2.65s/it]Fetching 6 files: 100%|██████████| 6/6 [00:11<00:00,  2.00s/it]
+Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00,  8.75it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:15<00:03,  3.79s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.97s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.00s/it]
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/diffusers/models/lora.py:393: FutureWarning: `LoRACompatibleLinear` is deprecated and will be removed in version 1.0.0. Use of `LoRACompatibleLinear` is deprecated. Please switch to PEFT backend by installing PEFT: `pip install peft`.
   deprecate("LoRACompatibleLinear", "1.0.0", deprecation_message)
 Downloading: "https://github.com/explosion/spacy-pkuseg/releases/download/v0.0.26/spacy_ontonotes.zip" to /home/runner/.pkuseg/spacy_ontonotes.zip
-  0%|          | 0/34567143 [00:00<?, ?it/s] 88%|████████▊ | 30507008/34567143 [00:00<00:00, 305051461.14it/s]100%|██████████| 34567143/34567143 [00:00<00:00, 308928538.88it/s]
+  0%|          | 0/34567143 [00:00<?, ?it/s] 93%|█████████▎| 32317440/34567143 [00:00<00:00, 323111538.79it/s]100%|██████████| 34567143/34567143 [00:00<00:00, 327263158.24it/s]
 Traceback (most recent call last):
   File "/home/runner/work/wudd-video/wudd-video/tools/chatterbox_synth.py", line 162, in <module>
     sys.exit(main())
@@ -24,23 +24,23 @@ Traceback (most recent call last):
 TypeError: 'NoneType' object is not callable
 Command exited with non-zero status 1
 	Command being timed: "python tools/chatterbox_synth.py"
-	User time (seconds): 28.17
-	System time (seconds): 9.76
-	Percent of CPU this job got: 135%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:28.07
+	User time (seconds): 27.23
+	System time (seconds): 11.50
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:39.29
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 7665904
+	Maximum resident set size (kbytes): 7660012
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 7
-	Minor (reclaiming a frame) page faults: 2023237
-	Voluntary context switches: 10790
-	Involuntary context switches: 10681
+	Major (requiring I/O) page faults: 8
+	Minor (reclaiming a frame) page faults: 2019775
+	Voluntary context switches: 6685
+	Involuntary context switches: 6956
 	Swaps: 0
-	File system inputs: 5112
-	File system outputs: 6458376
+	File system inputs: 7600
+	File system outputs: 6458344
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
