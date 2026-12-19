@@ -1,0 +1,80 @@
+name: chatterbox-bench
+
+# One-off benchmark: Chatterbox Multilingual V3 (CPU) on a GitHub Actions runner.
+# Measures install + model download + synthesis time and peak RSS for a long
+# Egyptian sample. Nothing here touches production: it writes samples/ only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "free label for this run"
+        required: false
+        default: "bench"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chatterbox-bench
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Runner facts
+        run: |
+          echo "nproc=$(nproc)"
+          lscpu | sed -n '1,14p'
+          free -m
+          df -h /
+
+      - name: Cache model weights and pip
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/pip
+          key: chatterbox-mtl-v3-cpu-py311-v1
+
+      - name: Install CPU-only torch and chatterbox
+        run: |
+          set -o pipefail
+          python -m pip install --upgrade pip wheel setuptools
+          /usr/bin/time -v pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -25
+          /usr/bin/time -v pip install --no-cache-dir chatterbox-tts 2>&1 | tail -40
+          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+
+      - name: Synthesise the long Egyptian sample
+        run: |
+          set -o pipefail
+          /usr/bin/time -v python tools/chatterbox_synth.py 2>&1 | tee bench.log
+          echo "---- peak RSS lines ----"
+          grep -i "Maximum resident" bench.log || true
+
+      - name: Upload sample
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatterbox-sample
+          path: samples/
+          if-no-files-found: warn
+
+      - name: Commit numbers and sample
+        if: always()
+        run: |
+          git config user.name "wudd-bot"
+          git config user.email "bot@wudd-ai.invalid"
+          git add samples bench.log 2>/dev/null || git add samples
+          git commit -m "chatterbox bench: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
+          git pull --rebase --autostash || true
+          git push || echo "push failed"
