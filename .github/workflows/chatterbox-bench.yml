@@ -1,7 +1,7 @@
 name: chatterbox-bench
 
 # One-off benchmark: Chatterbox Multilingual V3 (CPU) on a GitHub Actions runner.
-# Measures install + model download + synthesis time and peak RSS for a long
+# Measures install + model load + synthesis time and peak RSS for a long
 # Egyptian sample. Nothing here touches production: it writes samples/ only.
 
 on:
@@ -33,34 +33,28 @@ jobs:
       - name: Runner facts
         run: |
           echo "nproc=$(nproc)"
-          lscpu | sed -n '1,14p'
           free -m
           df -h /
 
       - name: Cache model weights and pip
-        id: cache
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/huggingface
             ~/.cache/pip
-          key: chatterbox-mtl-v3-cpu-py311-v1
+          key: chatterbox-mtl-v3-cpu-py311-v2
 
-      - name: Install CPU-only torch and chatterbox
+      - name: Install chatterbox and its pinned torch
         run: |
           set -o pipefail
           python -m pip install --upgrade pip wheel setuptools
-          /usr/bin/time -v pip install --no-cache-dir "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -20
-          /usr/bin/time -v pip install --no-cache-dir chatterbox-tts resemble-perth 2>&1 | tail -30
-          python -c "import torch, perth; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('perth', perth.__file__)"
-          pip show resemble-perth | head -3
+          { /usr/bin/time -v pip install chatterbox-tts resemble-perth ; } 2>&1 | tee install.log
+          python -c "import torch, perth; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('perth', perth.__file__)" | tee -a install.log
 
       - name: Synthesise the long Egyptian sample
         run: |
           set -o pipefail
-          /usr/bin/time -v python tools/chatterbox_synth.py 2>&1 | tee bench.log
-          echo "---- peak RSS lines ----"
-          grep -i "Maximum resident" bench.log || true
+          { /usr/bin/time -v python tools/chatterbox_synth.py ; } 2>&1 | tee bench.log
 
       - name: Upload sample
         if: always()
@@ -70,12 +64,12 @@ jobs:
           path: samples/
           if-no-files-found: warn
 
-      - name: Commit numbers and sample
+      - name: Commit numbers, sample and logs
         if: always()
         run: |
           git config user.name "wudd-bot"
           git config user.email "bot@wudd-ai.invalid"
-          git add samples bench.log 2>/dev/null || git add samples
+          git add -A
           git commit -m "chatterbox bench: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
           git pull --rebase --autostash || true
           git push || echo "push failed"
