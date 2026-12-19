@@ -403,22 +403,22 @@ Installing collected packages: triton, pytz, pydub, nvidia-cusparselt-cu12, mpma
 
 Successfully installed Pillow-12.3.0 aiofiles-24.1.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 audioread-3.1.0 brotli-1.2.1 catalogue-2.0.10 certifi-2026.11.20 cffi-2.1.1 cfgv-3.5.0 charset_normalizer-3.5.3 chatterbox-tts-0.1.7 click-8.5.1 cloudpickle-3.1.3 conformer-0.3.2 decorator-5.3.2 deprecated-1.3.1 diffusers-0.29.0 distlib-0.4.5 einops-0.8.2 fastapi-0.163.2 ffmpy-1.0.0 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 gradio-6.8.0 gradio-client-2.2.0 groovy-0.1.2 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 identify-2.6.20 idna-3.22 importlib-metadata-10.2.0 jaconv-0.5.0 jinja2-3.1.6 joblib-1.6.0 lazy-importer-0.1.0 lazy_loader-0.6 librosa-0.11.0 llvmlite-0.50.0 markdown-it-py-4.4.0 markupsafe-3.0.4 mdurl-0.1.2 ml_dtypes-0.5.4 mpmath-1.3.0 msgpack-1.2.4 narwhals-2.31.0 networkx-3.6.1 nodeenv-1.12.0 numba-0.68.1 numpy-1.26.4 nvidia-cublas-cu12-12.4.5.8 nvidia-cuda-cupti-cu12-12.4.127 nvidia-cuda-nvrtc-cu12-12.4.127 nvidia-cuda-runtime-cu12-12.4.127 nvidia-cudnn-cu12-9.1.0.70 nvidia-cufft-cu12-11.2.1.3 nvidia-curand-cu12-10.3.5.147 nvidia-cusolver-cu12-11.6.1.9 nvidia-cusparse-cu12-12.3.1.170 nvidia-cusparselt-cu12-0.6.2 nvidia-nccl-cu12-2.21.5 nvidia-nvjitlink-cu12-12.4.127 nvidia-nvtx-cu12-12.4.127 omegaconf-2.4.0 onnx-1.24.0 onnxruntime-1.32.0 opentelemetry-api-1.46.2 orjson-3.13.0 pandas-3.0.6 platformdirs-4.16.0 pooch-1.9.0 pre-commit-4.7.0 protobuf-7.37.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 pykakasi-2.3.0 pyloudnorm-0.2.0 python-dateutil-4.0.0 python-discovery-1.9.15 python-multipart-0.0.37 pytz-2026.6 pyyaml-6.0.5 regex-2026.12.19 requests-2.34.2 resemble-perth-1.0.1 rich-15.0.0 s3tokenizer-0.3.0 safehttpx-0.1.9 safetensors-0.5.3 scikit-learn-1.9.1 scipy-1.17.1 semantic-version-2.10.0 shellingham-1.5.4 soundfile-0.14.0 soxr-1.2.0 spacy-pkuseg-1.0.2 srsly-2.5.6 starlette-0.52.1 sympy-1.13.1 threadpoolctl-3.8.0 tokenizers-0.22.2 tomlkit-0.13.3 torch-2.6.0 torchaudio-2.6.0 tqdm-4.70.2 transformers-5.2.0 triton-3.2.0 typer-0.29.5 typer-slim-0.24.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.1 uvicorn-0.58.0 virtualenv-21.19.0 wrapt-2.5.2 zipp-4.1.2
 	Command being timed: "pip install chatterbox-tts resemble-perth onnxruntime"
-	User time (seconds): 69.65
-	System time (seconds): 6.82
+	User time (seconds): 71.53
+	System time (seconds): 7.06
 	Percent of CPU this job got: 92%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:22.31
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:24.69
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 216312
+	Maximum resident set size (kbytes): 216768
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 5
-	Minor (reclaiming a frame) page faults: 85917
-	Voluntary context switches: 3583
-	Involuntary context switches: 890
+	Minor (reclaiming a frame) page faults: 92651
+	Voluntary context switches: 3715
+	Involuntary context switches: 487
 	Swaps: 0
-	File system inputs: 1992
+	File system inputs: 2256
 	File system outputs: 19607352
 	Socket messages sent: 0
 	Socket messages received: 0
