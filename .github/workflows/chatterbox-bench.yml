@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           python -m pip install --upgrade pip wheel setuptools
-          { /usr/bin/time -v pip install chatterbox-tts resemble-perth ; } 2>&1 | tee install.log
+          { /usr/bin/time -v pip install chatterbox-tts resemble-perth onnxruntime ; } 2>&1 | tee install.log
           python -c "import torch, perth; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('perth', perth.__file__)" | tee -a install.log
 
       - name: Synthesise the long Egyptian sample
