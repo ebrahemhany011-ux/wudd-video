@@ -50,9 +50,10 @@ jobs:
         run: |
           set -o pipefail
           python -m pip install --upgrade pip wheel setuptools
-          /usr/bin/time -v pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -25
-          /usr/bin/time -v pip install --no-cache-dir chatterbox-tts 2>&1 | tail -40
-          python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+          /usr/bin/time -v pip install --no-cache-dir "torch==2.6.0" "torchaudio==2.6.0" --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -20
+          /usr/bin/time -v pip install --no-cache-dir chatterbox-tts resemble-perth 2>&1 | tail -30
+          python -c "import torch, perth; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('perth', perth.__file__)"
+          pip show resemble-perth | head -3
 
       - name: Synthesise the long Egyptian sample
         run: |
