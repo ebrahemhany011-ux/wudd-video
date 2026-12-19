@@ -44,6 +44,9 @@ jobs:
             ~/.cache/pip
           key: chatterbox-mtl-v3-cpu-py311-v2
 
+      - name: Install ffmpeg
+        run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+
       - name: Install chatterbox and its pinned torch
         run: |
           set -o pipefail
