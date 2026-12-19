@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Chatterbox Multilingual V3 (CPU) benchmark + long Egyptian sample.
+"""Chatterbox Multilingual V3 (CPU) - v2: clean joins between segments.
 
-Runs on a GitHub Actions runner. Measures:
-  - model load time
-  - per-sentence synthesis time and total synthesis time
-  - peak RSS of the whole process (ru_maxrss)
-  - audio duration, and loudness after a -16 LUFS normalisation pass
+Changes over v1 (v1 produced audible jumps at the joins):
+  1. each scene is synthesised as one block (not sentence by sentence)
+  2. leading/trailing silence trimmed per block, then a controlled 200 ms gap
+  3. 20 ms fade in / fade out per block (kills the clicks)
+  4. one global -16 LUFS normalisation at the end, never per segment
+  5. identical sampling settings for every block + one fixed seed
+  6. DC offset removed, everything resampled to one rate
 
-Writes samples/chatterbox-long.mp3, samples/chatterbox-long.wav and
-samples/bench.json so the numbers and the audio can be pulled without the log.
+Writes samples/chatterbox-long-fixed.wav/.mp3 and samples/bench-fixed.json.
 """
 import json
 import os
@@ -18,60 +19,123 @@ import subprocess
 import sys
 import time
 
+import numpy as np
+
 OUT = "samples"
 os.makedirs(OUT, exist_ok=True)
 
-# Long Egyptian script: names, numbers, dates, percentages, prices, a question,
-# an exclamation, soft pauses, and the everyday words he asked for.
-SENTENCES = [
-    "أهلاً بيك، أنا وِدّ، المساعد الذكي بتاعك.",
-    "النهاردة هنتكلم عن حاجة بسيطة بس مهمة: إزاي تخلّي شغلك اليومي أسرع من غير ما تتعب.",
-    "فاكر آخر مرة قلت لنفسك: هعمل ده بكرة؟ عشان كده أنا موجود.",
-    "دلوقتي، خلّينا نشوف الأرقام: الشهر اللي فات، سبعة وأربعين عميل جرّبوا Wudd AI، ونسبة الرضا وصلت إثنين وتسعين بالمية، ومتوسط الرد بقى تلات فاصلة أربعة ثانية بس.",
-    "والسعر؟ الخطة الأساسية بتبدأ من مية تسعة وتسعين جنيه في الشهر، والاحترافية أربعة مية تسعة وتسعين جنيه، وفيه خصم خمسة وعشرين بالمية لو دفعت سنوي قبل خمستاشر مارس ألفين وسبعة وعشرين.",
-    "أنا مش بقولك كده وخلاص، أنا بشتغل معاك خطوة بخطوة، وكل حاجة بتتحفظ في مكان آمن.",
-    "Code Seil هي الشركة اللي بتبني الحلول دي، وإبراهيم هاني هو اللي بدأ المشروع ده من الصفر.",
-    "تحب نبدأ النهاردة؟ قولّي عايز إيه، وأنا هجهزه لك. تمام كده؟",
-    "لسه فيه حاجة ناقصة؟ مش مشكلة، هيبقى فيه تحديث قريب، والفريق لسه بيطوّر.",
-    "شكراً ليك، ونشوفك على خير.",
+SR_TARGET = 24000
+GAP_MS = 200
+FADE_MS = 20
+TRIM_DB = -45.0
+PAD_MS = 40
+SEED = 1234
+
+# Same 10 sentences as the sample he heard, grouped into 4 scenes.
+SCENES = [
+    [
+        "أهلاً بيك، أنا وِدّ، المساعد الذكي بتاعك.",
+        "النهاردة هنتكلم عن حاجة بسيطة بس مهمة: إزاي تخلّي شغلك اليومي أسرع من غير ما تتعب.",
+        "فاكر آخر مرة قلت لنفسك: هعمل ده بكرة؟ عشان كده أنا موجود.",
+    ],
+    [
+        "دلوقتي، خلّينا نشوف الأرقام: الشهر اللي فات، سبعة وأربعين عميل جرّبوا Wudd AI، ونسبة الرضا وصلت إثنين وتسعين بالمية، ومتوسط الرد بقى تلات فاصلة أربعة ثانية بس.",
+        "والسعر؟ الخطة الأساسية بتبدأ من مية تسعة وتسعين جنيه في الشهر، والاحترافية أربعة مية تسعة وتسعين جنيه، وفيه خصم خمسة وعشرين بالمية لو دفعت سنوي قبل خمستاشر مارس ألفين وسبعة وعشرين.",
+    ],
+    [
+        "أنا مش بقولك كده وخلاص، أنا بشتغل معاك خطوة بخطوة، وكل حاجة بتتحفظ في مكان آمن.",
+        "Code Seil هي الشركة اللي بتبني الحلول دي، وإبراهيم هاني هو اللي بدأ المشروع ده من الصفر.",
+        "تحب نبدأ النهاردة؟ قولّي عايز إيه، وأنا هجهزه لك. تمام كده؟",
+    ],
+    [
+        "لسه فيه حاجة ناقصة؟ مش مشكلة، هيبقى فيه تحديث قريب، والفريق لسه بيطوّر.",
+        "شكراً ليك، ونشوفك على خير.",
+    ],
 ]
 
-SILENCE_MS = 350  # short breathing gap between sentences
+# identical generation settings for every block (his point 5)
+GEN_KW = dict(
+    language_id="ar",
+    exaggeration=0.5,
+    cfg_weight=0.5,
+    temperature=0.8,
+    repetition_penalty=2.0,
+    min_p=0.05,
+    top_p=1.0,
+)
 
 
 def peak_rss_mb():
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
 
 
-def run(cmd):
+def sh(cmd):
     p = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-    if p.returncode != 0:
-        print(p.stdout[-2000:], file=sys.stderr)
-        print(p.stderr[-2000:], file=sys.stderr)
     return p.returncode, p.stdout, p.stderr
 
 
 def ffprobe_duration(path):
-    _, out, _ = run(f'ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "{path}"')
+    _, out, _ = sh(f'ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "{path}"')
     try:
-        return round(float(out.strip()), 2)
+        return round(float(out.strip()), 3)
     except Exception:
         return None
 
 
-def loudness(path):
-    _, out, err = run(f'ffmpeg -hide_banner -nostats -i "{path}" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -')
+def loudnorm_measure(path):
+    _, _, err = sh(f'ffmpeg -hide_banner -nostats -i "{path}" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -')
     blob = err[err.rfind("{"):] if "{" in err else ""
     try:
         j = json.loads(blob)
-        return {
-            "input_i": j.get("input_i"),
-            "input_tp": j.get("input_tp"),
-            "output_i": j.get("output_i"),
-            "output_tp": j.get("output_tp"),
-        }
+        return {k: j.get(k) for k in ("input_i", "input_tp", "input_lra", "input_thresh")}
     except Exception:
         return {}
+
+
+def loudnorm_two_pass(src, dst, bitrate=None):
+    """Measure once, then normalise linearly with the measured values (no pumping)."""
+    m = loudnorm_measure(src)
+    if not m.get("input_i"):
+        return False, {}
+    af = (
+        f'loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m["input_i"]}:measured_TP={m["input_tp"]}'
+        f':measured_LRA={m["input_lra"]}:measured_thresh={m["input_thresh"]}:linear=true:print_format=json'
+    )
+    extra = f"-ar 44100 -b:a {bitrate}" if bitrate else ""
+    rc, _, _ = sh(f'ffmpeg -y -hide_banner -loglevel error -i "{src}" -af {af} {extra} "{dst}"')
+    return rc == 0, m
+
+
+def trim(x, sr):
+    """Cut leading/trailing silence, keep a small pad so the first/last phoneme survives."""
+    if x.size == 0:
+        return x
+    thresh = 10 ** (TRIM_DB / 20.0) * max(1e-9, float(np.max(np.abs(x))))
+    idx = np.where(np.abs(x) > thresh)[0]
+    if idx.size == 0:
+        return x
+    pad = int(sr * PAD_MS / 1000.0)
+    a = max(0, int(idx[0]) - pad)
+    b = min(x.size, int(idx[-1]) + pad)
+    return x[a:b]
+
+
+def fade(x, sr):
+    n = int(sr * FADE_MS / 1000.0)
+    if x.size < 2 * n or n == 0:
+        return x
+    y = x.copy()
+    ramp = np.linspace(0.0, 1.0, n, dtype=np.float32)
+    y[:n] *= ramp
+    y[-n:] *= ramp[::-1]
+    return y
+
+
+def rms_db(x):
+    if x.size == 0:
+        return None
+    r = float(np.sqrt(np.mean(np.square(x.astype(np.float64)))))
+    return round(20 * np.log10(max(r, 1e-9)), 2)
 
 
 def main():
@@ -80,80 +144,102 @@ def main():
         "platform": platform.platform(),
         "python": platform.python_version(),
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "settings": {k: v for k, v in GEN_KW.items()},
+        "gap_ms": GAP_MS,
+        "fade_ms": FADE_MS,
+        "trim_db": TRIM_DB,
+        "seed": SEED,
     }
-    try:
-        with open("/proc/meminfo") as f:
-            for line in f:
-                if line.startswith("MemTotal"):
-                    info["mem_total_mb"] = int(line.split()[1]) // 1024
-    except Exception:
-        pass
-    _, out, _ = run("nproc")
-    info["nproc"] = out.strip()
-
     t0 = time.time()
+
     import torch
-    info["torch"] = torch.__version__
-    print("torch", torch.__version__, "threads", torch.get_num_threads())
-
-    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
     import torchaudio
+    from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
-    t_load0 = time.time()
+    torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+    torch.manual_seed(SEED)
+    np.random.seed(SEED)
+    info["torch"] = torch.__version__
+    info["threads"] = torch.get_num_threads()
+
+    t_load = time.time()
     model = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
-    info["load_s"] = round(time.time() - t_load0, 1)
+    info["load_s"] = round(time.time() - t_load, 1)
     info["load_peak_rss_mb"] = peak_rss_mb()
     info["sr"] = model.sr
-    print(f"model loaded in {info['load_s']}s, peak rss {info['load_peak_rss_mb']} MB")
+    print(f"model loaded in {info['load_s']}s, sr={model.sr}, threads={info['threads']}")
 
-    import numpy as np
-
-    chunks = []
-    per_sentence = []
-    gap = np.zeros(int(model.sr * SILENCE_MS / 1000.0), dtype=np.float32)
-    t_gen0 = time.time()
-    for i, s in enumerate(SENTENCES):
+    sr = model.sr
+    blocks = []
+    per_scene = []
+    t_gen = time.time()
+    for i, sentences in enumerate(SCENES):
+        text = " ".join(sentences)
         st = time.time()
-        try:
-            wav = model.generate(s, language_id="ar")
-            if hasattr(wav, "detach"):
-                wav = wav.detach().cpu().numpy()
-            wav = np.squeeze(np.asarray(wav, dtype=np.float32))
-            dur = len(wav) / float(model.sr)
-            per_sentence.append({"i": i, "chars": len(s), "gen_s": round(time.time() - st, 2), "audio_s": round(dur, 2)})
-            chunks.append(wav)
-            chunks.append(gap)
-            print(f"[{i + 1}/{len(SENTENCES)}] {time.time() - st:.1f}s -> {dur:.2f}s audio")
-        except Exception as e:  # keep going, report the failure
-            per_sentence.append({"i": i, "chars": len(s), "error": f"{type(e).__name__}: {str(e)[:200]}"})
-            print(f"[{i + 1}] FAILED {type(e).__name__}: {e}")
-    info["gen_total_s"] = round(time.time() - t_gen0, 1)
-    info["per_sentence"] = per_sentence
+        wav = model.generate(text, **GEN_KW)
+        if hasattr(wav, "detach"):
+            wav = wav.detach().cpu().numpy()
+        x = np.squeeze(np.asarray(wav, dtype=np.float32))
+        raw_s = len(x) / float(sr)
+        if sr != SR_TARGET:  # keep one sample rate for every block
+            x = torchaudio.functional.resample(torch.from_numpy(x), sr, SR_TARGET).numpy()
+        x = x - float(np.mean(x))            # DC offset
+        x = trim(x, SR_TARGET)
+        x = fade(x, SR_TARGET)
+        trimmed_s = len(x) / float(SR_TARGET)
+        per_scene.append({
+            "scene": i,
+            "chars": len(text),
+            "gen_s": round(time.time() - st, 1),
+            "audio_raw_s": round(raw_s, 2),
+            "audio_trimmed_s": round(trimmed_s, 2),
+            "trimmed_ms": round((raw_s - trimmed_s) * 1000),
+            "rms_db": rms_db(x),
+        })
+        blocks.append(x)
+        print(f"[scene {i + 1}/{len(SCENES)}] {time.time() - st:.1f}s raw={raw_s:.2f}s trimmed={trimmed_s:.2f}s rms={rms_db(x)}dB")
+    info["gen_total_s"] = round(time.time() - t_gen, 1)
+    info["per_scene"] = per_scene
     info["gen_peak_rss_mb"] = peak_rss_mb()
+
+    gap = np.zeros(int(SR_TARGET * GAP_MS / 1000.0), dtype=np.float32)
+    parts = []
+    bounds = []
+    for i, b in enumerate(blocks):
+        if i:
+            parts.append(gap)
+        bounds.append(sum(p.size for p in parts))
+        parts.append(b)
+    audio = np.concatenate(parts)
+    audio = np.clip(audio, -1.0, 1.0)
+
+    # jump check at every join: RMS of the 100 ms before vs 100 ms after
+    win = int(SR_TARGET * 0.1)
+    jumps = []
+    for b in bounds[1:]:
+        before = audio[max(0, b - win - int(SR_TARGET * GAP_MS / 1000.0)): b - int(SR_TARGET * GAP_MS / 1000.0)]
+        after = audio[b: b + win]
+        rb, ra = rms_db(before), rms_db(after)
+        jumps.append({"at_s": round(b / SR_TARGET, 2), "before_db": rb, "after_db": ra,
+                      "jump_db": None if (rb is None or ra is None) else round(abs(ra - rb), 2)})
+    info["joins"] = jumps
+    info["audio_s"] = round(audio.size / float(SR_TARGET), 3)
     info["total_wall_s"] = round(time.time() - t0, 1)
+    info["rtf"] = round(info["gen_total_s"] / info["audio_s"], 2) if info["audio_s"] else None
 
-    if not chunks:
-        info["error"] = "no audio generated"
-        json.dump(info, open(f"{OUT}/bench.json", "w"), ensure_ascii=False, indent=2)
-        print(json.dumps(info, ensure_ascii=False, indent=2))
-        return 1
+    raw_path = f"{OUT}/chatterbox-long-fixed.wav"
+    torchaudio.save(raw_path, torch.from_numpy(audio).unsqueeze(0), SR_TARGET)
+    info["raw_loudness"] = loudnorm_measure(raw_path)
 
-    audio = np.concatenate(chunks)
-    info["audio_s"] = round(len(audio) / float(model.sr), 2)
-    raw = f"{OUT}/chatterbox-long-raw.wav"
-    torchaudio.save(raw, torch.from_numpy(audio).unsqueeze(0), model.sr)
-    info["raw_loudness"] = loudness(raw)
-
-    # -16 LUFS, true peak -1.5 dB, then a 44.1 kHz mp3 for review
-    mp3 = f"{OUT}/chatterbox-long.mp3"
-    run(f'ffmpeg -y -hide_banner -loglevel error -i "{raw}" -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 44100 "{mp3}"')
+    mp3 = f"{OUT}/chatterbox-long-fixed.mp3"
+    ok, measured = loudnorm_two_pass(raw_path, mp3, bitrate="192k")
+    info["normalised"] = ok
     info["mp3_s"] = ffprobe_duration(mp3)
-    info["mp3_loudness"] = loudness(mp3)
+    info["mp3_loudness"] = loudnorm_measure(mp3)
     info["mp3_bytes"] = os.path.getsize(mp3) if os.path.exists(mp3) else None
     info["final_peak_rss_mb"] = peak_rss_mb()
-    info["rtf"] = round(info["gen_total_s"] / info["audio_s"], 2) if info.get("audio_s") else None
 
-    json.dump(info, open(f"{OUT}/bench.json", "w"), ensure_ascii=False, indent=2)
+    json.dump(info, open(f"{OUT}/bench-fixed.json", "w"), ensure_ascii=False, indent=2)
     print(json.dumps(info, ensure_ascii=False, indent=2))
     return 0
 
