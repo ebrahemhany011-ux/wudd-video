@@ -47,9 +47,9 @@ jobs:
       - name: Install chatterbox and its pinned torch
         run: |
           set -o pipefail
-          python -m pip install --upgrade pip wheel setuptools
+          python -m pip install --upgrade pip wheel "setuptools<81"
           { /usr/bin/time -v pip install chatterbox-tts resemble-perth onnxruntime ; } 2>&1 | tee install.log
-          python -c "import torch, perth; print('torch', torch.__version__, 'cuda', torch.cuda.is_available()); print('perth', perth.__file__)" | tee -a install.log
+          python -c "import pkg_resources, torch, perth; print('torch', torch.__version__); print('perth', perth.__file__); print('watermarker', perth.PerthImplicitWatermarker)" | tee -a install.log
 
       - name: Synthesise the long Egyptian sample
         run: |
