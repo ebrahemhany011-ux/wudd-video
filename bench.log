@@ -1,10 +1,10 @@
 torch 2.6.0+cu124 threads 2
 Fetching 6 files:   0%|          | 0/6 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00,  8.75it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:15<00:03,  3.79s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.97s/it]Fetching 6 files: 100%|██████████| 6/6 [00:24<00:00,  4.00s/it]
+Fetching 6 files:  17%|█▋        | 1/6 [00:00<00:00,  9.01it/s]Fetching 6 files:  50%|█████     | 3/6 [00:00<00:00,  4.05it/s]Fetching 6 files:  67%|██████▋   | 4/6 [00:00<00:00,  4.83it/s]Fetching 6 files:  83%|████████▎ | 5/6 [00:14<00:04,  4.65s/it]Fetching 6 files: 100%|██████████| 6/6 [00:22<00:00,  5.83s/it]Fetching 6 files: 100%|██████████| 6/6 [00:22<00:00,  3.80s/it]
 /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/diffusers/models/lora.py:393: FutureWarning: `LoRACompatibleLinear` is deprecated and will be removed in version 1.0.0. Use of `LoRACompatibleLinear` is deprecated. Please switch to PEFT backend by installing PEFT: `pip install peft`.
   deprecate("LoRACompatibleLinear", "1.0.0", deprecation_message)
 Downloading: "https://github.com/explosion/spacy-pkuseg/releases/download/v0.0.26/spacy_ontonotes.zip" to /home/runner/.pkuseg/spacy_ontonotes.zip
-  0%|          | 0/34567143 [00:00<?, ?it/s] 93%|█████████▎| 32317440/34567143 [00:00<00:00, 323111538.79it/s]100%|██████████| 34567143/34567143 [00:00<00:00, 327263158.24it/s]
+  0%|          | 0/34567143 [00:00<?, ?it/s] 56%|█████▌    | 19398656/34567143 [00:00<00:00, 193947440.39it/s]100%|██████████| 34567143/34567143 [00:00<00:00, 257291605.49it/s]
 Traceback (most recent call last):
   File "/home/runner/work/wudd-video/wudd-video/tools/chatterbox_synth.py", line 162, in <module>
     sys.exit(main())
@@ -24,23 +24,23 @@ Traceback (most recent call last):
 TypeError: 'NoneType' object is not callable
 Command exited with non-zero status 1
 	Command being timed: "python tools/chatterbox_synth.py"
-	User time (seconds): 27.23
-	System time (seconds): 11.50
-	Percent of CPU this job got: 98%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:39.29
+	User time (seconds): 21.85
+	System time (seconds): 8.92
+	Percent of CPU this job got: 81%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:37.74
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 7660012
+	Maximum resident set size (kbytes): 7537488
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 8
-	Minor (reclaiming a frame) page faults: 2019775
-	Voluntary context switches: 6685
-	Involuntary context switches: 6956
+	Minor (reclaiming a frame) page faults: 2016679
+	Voluntary context switches: 18900
+	Involuntary context switches: 32428
 	Swaps: 0
-	File system inputs: 7600
-	File system outputs: 6458344
+	File system inputs: 6792
+	File system outputs: 6458336
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

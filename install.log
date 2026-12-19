@@ -2,6 +2,8 @@ Collecting chatterbox-tts
   Downloading chatterbox_tts-0.1.7-py3-none-any.whl.metadata (12 kB)
 Collecting resemble-perth
   Downloading resemble_perth-1.0.1-py3-none-any.whl.metadata (4.8 kB)
+Collecting onnxruntime
+  Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.8 kB)
 Collecting numpy<2.0.0,>=1.24.0 (from chatterbox-tts)
   Downloading numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (61 kB)
 Collecting librosa==0.11.0 (from chatterbox-tts)
@@ -211,6 +213,10 @@ Collecting shellingham>=1.3.0 (from typer<1.0,>=0.12->gradio==6.8.0->chatterbox-
   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
 Collecting rich>=13.8.0 (from typer<1.0,>=0.12->gradio==6.8.0->chatterbox-tts)
   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Collecting flatbuffers (from onnxruntime)
+  Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+Collecting protobuf>=4.25.8 (from onnxruntime)
+  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
 Collecting cloudpickle>=3.0 (from joblib>=1.0->librosa==0.11.0->chatterbox-tts)
   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
 Collecting llvmlite<0.51,>=0.50.0dev0 (from numba>=0.51.0->librosa==0.11.0->chatterbox-tts)
@@ -247,8 +253,6 @@ Collecting pre-commit (from s3tokenizer->chatterbox-tts)
   Downloading pre_commit-4.7.0-py2.py3-none-any.whl.metadata (1.2 kB)
 Collecting onnx (from s3tokenizer->chatterbox-tts)
   Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
-Collecting protobuf>=6.31.1 (from onnx->s3tokenizer->chatterbox-tts)
-  Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
 Collecting ml_dtypes>=0.5.4 (from onnx->s3tokenizer->chatterbox-tts)
   Downloading ml_dtypes-0.7.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (11 kB)
   Downloading ml_dtypes-0.6.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
@@ -273,49 +277,49 @@ Collecting catalogue<2.1.0,>=2.0.3 (from srsly<3.0.0,>=2.3.0->spacy-pkuseg->chat
 Downloading chatterbox_tts-0.1.7-py3-none-any.whl (108 kB)
 Downloading conformer-0.3.2-py3-none-any.whl (4.3 kB)
 Downloading diffusers-0.29.0-py3-none-any.whl (2.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 43.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 48.1 MB/s  0:00:00
 Downloading gradio-6.8.0-py3-none-any.whl (24.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.2/24.2 MB 96.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.2/24.2 MB 128.3 MB/s  0:00:00
 Downloading gradio_client-2.2.0-py3-none-any.whl (58 kB)
 Downloading librosa-0.11.0-py3-none-any.whl (260 kB)
 Downloading pykakasi-2.3.0-py3-none-any.whl (2.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 98.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 114.2 MB/s  0:00:00
 Downloading safetensors-0.5.3-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (471 kB)
 Downloading torch-2.6.0-cp311-cp311-manylinux1_x86_64.whl (766.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 766.7/766.7 MB 32.4 MB/s  0:00:10
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 766.7/766.7 MB 21.3 MB/s  0:00:14
 Downloading nvidia_cublas_cu12-12.4.5.8-py3-none-manylinux2014_x86_64.whl (363.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 363.4/363.4 MB 65.5 MB/s  0:00:04
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 363.4/363.4 MB 80.8 MB/s  0:00:03
 Downloading nvidia_cuda_cupti_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (13.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.8/13.8 MB 93.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.8/13.8 MB 179.6 MB/s  0:00:00
 Downloading nvidia_cuda_nvrtc_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (24.6 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.6/24.6 MB 90.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 24.6/24.6 MB 148.7 MB/s  0:00:00
 Downloading nvidia_cuda_runtime_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (883 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 883.7/883.7 kB 62.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 883.7/883.7 kB 97.9 MB/s  0:00:00
 Downloading nvidia_cudnn_cu12-9.1.0.70-py3-none-manylinux2014_x86_64.whl (664.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 664.8/664.8 MB 33.5 MB/s  0:00:09
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 664.8/664.8 MB 31.5 MB/s  0:00:08
 Downloading nvidia_cufft_cu12-11.2.1.3-py3-none-manylinux2014_x86_64.whl (211.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 211.5/211.5 MB 101.4 MB/s  0:00:02
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 211.5/211.5 MB 140.9 MB/s  0:00:01
 Downloading nvidia_curand_cu12-10.3.5.147-py3-none-manylinux2014_x86_64.whl (56.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 MB 95.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 MB 135.4 MB/s  0:00:00
 Downloading nvidia_cusolver_cu12-11.6.1.9-py3-none-manylinux2014_x86_64.whl (127.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 MB 88.9 MB/s  0:00:01
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 127.9/127.9 MB 169.8 MB/s  0:00:00
 Downloading nvidia_cusparse_cu12-12.3.1.170-py3-none-manylinux2014_x86_64.whl (207.5 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 207.5/207.5 MB 80.3 MB/s  0:00:02
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 207.5/207.5 MB 81.2 MB/s  0:00:02
 Downloading nvidia_cusparselt_cu12-0.6.2-py3-none-manylinux2014_x86_64.whl (150.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 150.1/150.1 MB 80.0 MB/s  0:00:01
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 150.1/150.1 MB 99.5 MB/s  0:00:01
 Downloading nvidia_nccl_cu12-2.21.5-py3-none-manylinux2014_x86_64.whl (188.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 188.7/188.7 MB 61.2 MB/s  0:00:03
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 188.7/188.7 MB 80.1 MB/s  0:00:02
 Downloading nvidia_nvjitlink_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (21.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.1/21.1 MB 31.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.1/21.1 MB 145.4 MB/s  0:00:00
 Downloading nvidia_nvtx_cu12-12.4.127-py3-none-manylinux2014_x86_64.whl (99 kB)
 Downloading sympy-1.13.1-py3-none-any.whl (6.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.2/6.2 MB 98.5 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.2/6.2 MB 149.2 MB/s  0:00:00
 Downloading torchaudio-2.6.0-cp311-cp311-manylinux1_x86_64.whl (3.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 107.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 126.9 MB/s  0:00:00
 Downloading transformers-5.2.0-py3-none-any.whl (10.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.4/10.4 MB 103.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.4/10.4 MB 123.8 MB/s  0:00:00
 Downloading triton-3.2.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (253.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.2/253.2 MB 75.1 MB/s  0:00:03
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 253.2/253.2 MB 63.9 MB/s  0:00:03
 Downloading aiofiles-24.1.0-py3-none-any.whl (15 kB)
 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
 Downloading fastapi-0.163.2-py3-none-any.whl (154 kB)
@@ -323,41 +327,43 @@ Downloading groovy-0.1.2-py3-none-any.whl (14 kB)
 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
 Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 80.5 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 123.5 MB/s  0:00:00
 Downloading click-8.5.1-py3-none-any.whl (126 kB)
 Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 132.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 143.6 MB/s  0:00:00
 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
 Downloading markupsafe-3.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 72.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 86.6 MB/s  0:00:00
 Downloading numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (18.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.3/18.3 MB 132.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.3/18.3 MB 143.2 MB/s  0:00:00
 Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
 Downloading pandas-3.0.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (11.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.1/11.1 MB 92.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.1/11.1 MB 99.3 MB/s  0:00:00
 Downloading pillow-12.3.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (6.9 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.9/6.9 MB 128.4 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.9/6.9 MB 124.4 MB/s  0:00:00
 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
 Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 122.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 125.6 MB/s  0:00:00
 Downloading pyyaml-6.0.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 7.7 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.8/828.8 kB 113.5 MB/s  0:00:00
 Downloading safehttpx-0.1.9-py3-none-any.whl (15 kB)
 Downloading semantic_version-2.10.0-py2.py3-none-any.whl (15 kB)
 Downloading starlette-0.52.1-py3-none-any.whl (74 kB)
 Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 130.6 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 148.5 MB/s  0:00:00
 Downloading tomlkit-0.13.3-py3-none-any.whl (38 kB)
 Downloading typer-0.29.5-py3-none-any.whl (124 kB)
 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
 Downloading resemble_perth-1.0.1-py3-none-any.whl (34.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 34.4/34.4 MB 100.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 34.4/34.4 MB 117.5 MB/s  0:00:00
+Downloading onnxruntime-1.32.0-cp311-cp311-manylinux_2_28_x86_64.whl (27.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 27.8/27.8 MB 142.7 MB/s  0:00:00
 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
 Downloading audioread-3.1.0-py3-none-any.whl (23 kB)
 Downloading brotli-1.2.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 104.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 22.9 MB/s  0:00:00
 Downloading decorator-5.3.2-py3-none-any.whl (11 kB)
 Downloading einops-0.8.2-py3-none-any.whl (65 kB)
 Downloading filelock-4.7.0-py3-none-any.whl (250 kB)
@@ -369,34 +375,35 @@ Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
 Downloading lazy_loader-0.6-py3-none-any.whl (8.8 kB)
 Downloading msgpack-1.2.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (480 kB)
 Downloading numba-0.68.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.8 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 69.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 114.9 MB/s  0:00:00
 Downloading llvmlite-0.50.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (59.7 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.7/59.7 MB 93.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.7/59.7 MB 148.6 MB/s  0:00:00
 Downloading opentelemetry_api-1.46.2-py3-none-any.whl (66 kB)
 Downloading pooch-1.9.0-py3-none-any.whl (67 kB)
 Downloading platformdirs-4.16.0-py3-none-any.whl (95 kB)
+Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
 Downloading python_multipart-0.0.37-py3-none-any.whl (33 kB)
 Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
 Downloading regex-2026.12.19-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (820 kB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 820.9/820.9 kB 82.0 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 820.9/820.9 kB 105.3 MB/s  0:00:00
 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
 Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 91.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 126.8 MB/s  0:00:00
 Downloading markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
 Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 136.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 126.4 MB/s  0:00:00
 Downloading narwhals-2.31.0-py3-none-any.whl (510 kB)
 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 132.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 137.7 MB/s  0:00:00
 Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
 Downloading soundfile-0.14.0-py2.py3-none-manylinux_2_28_x86_64.whl (1.3 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 96.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 183.9 MB/s  0:00:00
 Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
 Downloading soxr-1.2.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (259 kB)
 Downloading threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
@@ -406,58 +413,58 @@ Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
 Downloading deprecated-1.3.1-py2.py3-none-any.whl (11 kB)
 Downloading wrapt-2.5.2-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (240 kB)
 Downloading ffmpy-1.0.0-py3-none-any.whl (5.6 kB)
+Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
 Downloading importlib_metadata-10.2.0-py3-none-any.whl (34 kB)
 Downloading lazy_importer-0.1.0-py3-none-any.whl (12 kB)
 Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
 Downloading jaconv-0.5.0-py3-none-any.whl (16 kB)
 Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 113.1 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 135.3 MB/s  0:00:00
 Downloading omegaconf-2.4.0-py3-none-any.whl (254 kB)
 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
 Downloading pydub-0.25.1-py2.py3-none-any.whl (32 kB)
 Downloading pyloudnorm-0.2.0-py3-none-any.whl (10 kB)
 Downloading s3tokenizer-0.3.0-py3-none-any.whl (226 kB)
 Downloading onnx-1.24.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (4.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 102.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 109.4 MB/s  0:00:00
 Downloading ml_dtypes-0.5.4-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 113.2 MB/s  0:00:00
-Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 111.3 MB/s  0:00:00
 Downloading pre_commit-4.7.0-py2.py3-none-any.whl (226 kB)
 Downloading cfgv-3.5.0-py2.py3-none-any.whl (7.4 kB)
 Downloading identify-2.6.20-py2.py3-none-any.whl (99 kB)
 Downloading nodeenv-1.12.0-py3-none-any.whl (39 kB)
 Downloading virtualenv-21.19.0-py3-none-any.whl (3.0 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 126.9 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 146.7 MB/s  0:00:00
 Downloading distlib-0.4.5-py2.py3-none-any.whl (474 kB)
 Downloading python_discovery-1.9.15-py3-none-any.whl (101 kB)
 Downloading spacy_pkuseg-1.0.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (4.4 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 116.3 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 119.3 MB/s  0:00:00
 Downloading srsly-2.5.6-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 100.8 MB/s  0:00:00
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 131.7 MB/s  0:00:00
 Downloading catalogue-2.0.10-py3-none-any.whl (17 kB)
 Downloading typer_slim-0.24.0-py3-none-any.whl (3.4 kB)
 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
-Installing collected packages: triton, pytz, pydub, nvidia-cusparselt-cu12, mpmath, jaconv, distlib, brotli, zipp, wrapt, urllib3, tzdata, typing-extensions, tqdm, tomlkit, threadpoolctl, sympy, shellingham, semantic-version, safetensors, resemble-perth, regex, pyyaml, python-multipart, pygments, pycparser, protobuf, platformdirs, Pillow, orjson, nvidia-nvtx-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufft-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cublas-cu12, numpy, nodeenv, networkx, narwhals, msgpack, mdurl, markupsafe, llvmlite, lazy_loader, lazy-importer, idna, identify, hf-xet, h11, groovy, fsspec, filelock, ffmpy, einops, decorator, cloudpickle, click, charset_normalizer, cfgv, certifi, catalogue, audioread, annotated-types, annotated-doc, aiofiles, uvicorn, typing-inspection, srsly, soxr, scipy, requests, python-discovery, python-dateutil, pydantic-core, opentelemetry-api, omegaconf, nvidia-cusparse-cu12, nvidia-cudnn-cu12, numba, ml_dtypes, markdown-it-py, joblib, jinja2, importlib-metadata, httpcore, deprecated, cffi, anyio, virtualenv, starlette, spacy-pkuseg, soundfile, scikit-learn, rich, pyloudnorm, pykakasi, pydantic, pooch, pandas, onnx, nvidia-cusolver-cu12, httpx, typer, torch, safehttpx, pre-commit, librosa, huggingface-hub, fastapi, typer-slim, torchaudio, tokenizers, gradio-client, diffusers, conformer, transformers, s3tokenizer, gradio, chatterbox-tts
+Installing collected packages: triton, pytz, pydub, nvidia-cusparselt-cu12, mpmath, jaconv, flatbuffers, distlib, brotli, zipp, wrapt, urllib3, tzdata, typing-extensions, tqdm, tomlkit, threadpoolctl, sympy, shellingham, semantic-version, safetensors, resemble-perth, regex, pyyaml, python-multipart, pygments, pycparser, protobuf, platformdirs, Pillow, orjson, nvidia-nvtx-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufft-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cublas-cu12, numpy, nodeenv, networkx, narwhals, msgpack, mdurl, markupsafe, llvmlite, lazy_loader, lazy-importer, idna, identify, hf-xet, h11, groovy, fsspec, filelock, ffmpy, einops, decorator, cloudpickle, click, charset_normalizer, cfgv, certifi, catalogue, audioread, annotated-types, annotated-doc, aiofiles, uvicorn, typing-inspection, srsly, soxr, scipy, requests, python-discovery, python-dateutil, pydantic-core, opentelemetry-api, onnxruntime, omegaconf, nvidia-cusparse-cu12, nvidia-cudnn-cu12, numba, ml_dtypes, markdown-it-py, joblib, jinja2, importlib-metadata, httpcore, deprecated, cffi, anyio, virtualenv, starlette, spacy-pkuseg, soundfile, scikit-learn, rich, pyloudnorm, pykakasi, pydantic, pooch, pandas, onnx, nvidia-cusolver-cu12, httpx, typer, torch, safehttpx, pre-commit, librosa, huggingface-hub, fastapi, typer-slim, torchaudio, tokenizers, gradio-client, diffusers, conformer, transformers, s3tokenizer, gradio, chatterbox-tts
 
-Successfully installed Pillow-12.3.0 aiofiles-24.1.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 audioread-3.1.0 brotli-1.2.1 catalogue-2.0.10 certifi-2026.11.20 cffi-2.1.1 cfgv-3.5.0 charset_normalizer-3.5.3 chatterbox-tts-0.1.7 click-8.5.1 cloudpickle-3.1.3 conformer-0.3.2 decorator-5.3.2 deprecated-1.3.1 diffusers-0.29.0 distlib-0.4.5 einops-0.8.2 fastapi-0.163.2 ffmpy-1.0.0 filelock-4.7.0 fsspec-2026.9.0 gradio-6.8.0 gradio-client-2.2.0 groovy-0.1.2 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 identify-2.6.20 idna-3.22 importlib-metadata-10.2.0 jaconv-0.5.0 jinja2-3.1.6 joblib-1.6.0 lazy-importer-0.1.0 lazy_loader-0.6 librosa-0.11.0 llvmlite-0.50.0 markdown-it-py-4.4.0 markupsafe-3.0.4 mdurl-0.1.2 ml_dtypes-0.5.4 mpmath-1.3.0 msgpack-1.2.4 narwhals-2.31.0 networkx-3.6.1 nodeenv-1.12.0 numba-0.68.1 numpy-1.26.4 nvidia-cublas-cu12-12.4.5.8 nvidia-cuda-cupti-cu12-12.4.127 nvidia-cuda-nvrtc-cu12-12.4.127 nvidia-cuda-runtime-cu12-12.4.127 nvidia-cudnn-cu12-9.1.0.70 nvidia-cufft-cu12-11.2.1.3 nvidia-curand-cu12-10.3.5.147 nvidia-cusolver-cu12-11.6.1.9 nvidia-cusparse-cu12-12.3.1.170 nvidia-cusparselt-cu12-0.6.2 nvidia-nccl-cu12-2.21.5 nvidia-nvjitlink-cu12-12.4.127 nvidia-nvtx-cu12-12.4.127 omegaconf-2.4.0 onnx-1.24.0 opentelemetry-api-1.46.2 orjson-3.13.0 pandas-3.0.6 platformdirs-4.16.0 pooch-1.9.0 pre-commit-4.7.0 protobuf-7.37.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 pykakasi-2.3.0 pyloudnorm-0.2.0 python-dateutil-4.0.0 python-discovery-1.9.15 python-multipart-0.0.37 pytz-2026.6 pyyaml-6.0.5 regex-2026.12.19 requests-2.34.2 resemble-perth-1.0.1 rich-15.0.0 s3tokenizer-0.3.0 safehttpx-0.1.9 safetensors-0.5.3 scikit-learn-1.9.1 scipy-1.17.1 semantic-version-2.10.0 shellingham-1.5.4 soundfile-0.14.0 soxr-1.2.0 spacy-pkuseg-1.0.2 srsly-2.5.6 starlette-0.52.1 sympy-1.13.1 threadpoolctl-3.8.0 tokenizers-0.22.2 tomlkit-0.13.3 torch-2.6.0 torchaudio-2.6.0 tqdm-4.70.2 transformers-5.2.0 triton-3.2.0 typer-0.29.5 typer-slim-0.24.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.1 uvicorn-0.58.0 virtualenv-21.19.0 wrapt-2.5.2 zipp-4.1.2
-	Command being timed: "pip install chatterbox-tts resemble-perth"
-	User time (seconds): 73.45
-	System time (seconds): 9.63
-	Percent of CPU this job got: 65%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:07.16
+Successfully installed Pillow-12.3.0 aiofiles-24.1.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 audioread-3.1.0 brotli-1.2.1 catalogue-2.0.10 certifi-2026.11.20 cffi-2.1.1 cfgv-3.5.0 charset_normalizer-3.5.3 chatterbox-tts-0.1.7 click-8.5.1 cloudpickle-3.1.3 conformer-0.3.2 decorator-5.3.2 deprecated-1.3.1 diffusers-0.29.0 distlib-0.4.5 einops-0.8.2 fastapi-0.163.2 ffmpy-1.0.0 filelock-4.7.0 flatbuffers-26.12.11 fsspec-2026.9.0 gradio-6.8.0 gradio-client-2.2.0 groovy-0.1.2 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.33.0 identify-2.6.20 idna-3.22 importlib-metadata-10.2.0 jaconv-0.5.0 jinja2-3.1.6 joblib-1.6.0 lazy-importer-0.1.0 lazy_loader-0.6 librosa-0.11.0 llvmlite-0.50.0 markdown-it-py-4.4.0 markupsafe-3.0.4 mdurl-0.1.2 ml_dtypes-0.5.4 mpmath-1.3.0 msgpack-1.2.4 narwhals-2.31.0 networkx-3.6.1 nodeenv-1.12.0 numba-0.68.1 numpy-1.26.4 nvidia-cublas-cu12-12.4.5.8 nvidia-cuda-cupti-cu12-12.4.127 nvidia-cuda-nvrtc-cu12-12.4.127 nvidia-cuda-runtime-cu12-12.4.127 nvidia-cudnn-cu12-9.1.0.70 nvidia-cufft-cu12-11.2.1.3 nvidia-curand-cu12-10.3.5.147 nvidia-cusolver-cu12-11.6.1.9 nvidia-cusparse-cu12-12.3.1.170 nvidia-cusparselt-cu12-0.6.2 nvidia-nccl-cu12-2.21.5 nvidia-nvjitlink-cu12-12.4.127 nvidia-nvtx-cu12-12.4.127 omegaconf-2.4.0 onnx-1.24.0 onnxruntime-1.32.0 opentelemetry-api-1.46.2 orjson-3.13.0 pandas-3.0.6 platformdirs-4.16.0 pooch-1.9.0 pre-commit-4.7.0 protobuf-7.37.1 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 pykakasi-2.3.0 pyloudnorm-0.2.0 python-dateutil-4.0.0 python-discovery-1.9.15 python-multipart-0.0.37 pytz-2026.6 pyyaml-6.0.5 regex-2026.12.19 requests-2.34.2 resemble-perth-1.0.1 rich-15.0.0 s3tokenizer-0.3.0 safehttpx-0.1.9 safetensors-0.5.3 scikit-learn-1.9.1 scipy-1.17.1 semantic-version-2.10.0 shellingham-1.5.4 soundfile-0.14.0 soxr-1.2.0 spacy-pkuseg-1.0.2 srsly-2.5.6 starlette-0.52.1 sympy-1.13.1 threadpoolctl-3.8.0 tokenizers-0.22.2 tomlkit-0.13.3 torch-2.6.0 torchaudio-2.6.0 tqdm-4.70.2 transformers-5.2.0 triton-3.2.0 typer-0.29.5 typer-slim-0.24.0 typing-extensions-4.16.0 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.1 uvicorn-0.58.0 virtualenv-21.19.0 wrapt-2.5.2 zipp-4.1.2
+	Command being timed: "pip install chatterbox-tts resemble-perth onnxruntime"
+	User time (seconds): 61.77
+	System time (seconds): 10.92
+	Percent of CPU this job got: 59%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:03.06
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 900528
+	Maximum resident set size (kbytes): 901036
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 10
-	Minor (reclaiming a frame) page faults: 102374
-	Voluntary context switches: 104535
-	Involuntary context switches: 624
+	Minor (reclaiming a frame) page faults: 105392
+	Voluntary context switches: 43290
+	Involuntary context switches: 2013
 	Swaps: 0
-	File system inputs: 3088
-	File system outputs: 32434752
+	File system inputs: 3168
+	File system outputs: 32758488
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0
