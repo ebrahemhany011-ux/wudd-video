@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Chatterbox Multilingual V3 (CPU) - v3: clean joins, two variants, one run.
+"""Chatterbox Multilingual V3 (CPU) - v4: slower, cleaner, two variants.
 
-Fixes over v1 (v1 had audible jumps at the joins):
-  - leading/trailing silence trimmed per segment, then a controlled 200 ms gap
-  - 20 ms fade in / fade out per segment (kills the clicks)
-  - every segment gain-matched to one RMS target, then ONE global -16 LUFS pass
-  - identical sampling settings and one fixed seed for every call
-  - DC offset removed, one sample rate throughout
+Base is the per-sentence variant (B). One generation pass feeds two builds:
+  B1  longer pauses only (480 ms between sentences, 750 ms between scenes)
+  B2  same pauses + each sentence at atempo 0.95 (pitch kept, no resample)
 
-Two variants are produced from the same text so they can be compared by ear:
-  B  sentences_clean : one call per sentence (content-safe), trimmed joins
-  C  scenes_clean    : one call per scene block (fewer joins, faster speech)
+Per segment: trim silence -> (B2: atempo) -> 20 ms fade -> gain to -18 dBFS RMS.
+Then one global two-pass -16 LUFS normalisation of the whole track.
 
-Writes samples/*.wav/.mp3 and samples/bench-v3.json.
+Writes samples/chatterbox-b1.mp3, samples/chatterbox-b2.mp3, samples/bench-v4.json.
 """
 import json
 import os
@@ -29,12 +25,14 @@ OUT = "samples"
 os.makedirs(OUT, exist_ok=True)
 
 SR_TARGET = 24000
-GAP_MS = 200
+GAP_SENTENCE_MS = 480
+GAP_SCENE_MS = 750
 FADE_MS = 20
 TRIM_DB = -45.0
 PAD_MS = 40
 SEED = 1234
 TARGET_RMS_DB = -18.0
+ATEMPO = 0.95
 
 SENTENCES = [
     "أهلاً بيك، أنا وِدّ، المساعد الذكي بتاعك.",
@@ -48,8 +46,7 @@ SENTENCES = [
     "لسه فيه حاجة ناقصة؟ مش مشكلة، هيبقى فيه تحديث قريب، والفريق لسه بيطوّر.",
     "شكراً ليك، ونشوفك على خير.",
 ]
-
-SCENE_SPLIT = [3, 5, 8, 10]  # sentence counts per scene
+SCENE_ENDS = {3, 5, 8, 10}  # a scene ends after these sentence counts
 
 GEN_KW = dict(
     language_id="ar",
@@ -80,7 +77,6 @@ def ffprobe_duration(path):
 
 
 def loudnorm_measure(path):
-    """ffmpeg prints the loudnorm JSON to stderr; take the last {...} block only."""
     _, _, err = sh(f'ffmpeg -hide_banner -nostats -i "{path}" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null -')
     blocks = re.findall(r"\{[^{}]*\}", err)
     if not blocks:
@@ -140,53 +136,50 @@ def gain_to(x, target_db=TARGET_RMS_DB):
     return (x * (10 ** ((target_db - cur) / 20.0))).astype(np.float32)
 
 
-def clean_segment(x, sr):
-    x = np.squeeze(np.asarray(x, dtype=np.float32))
-    if sr != SR_TARGET:
-        import torch
-        import torchaudio
-        x = torchaudio.functional.resample(torch.from_numpy(x), sr, SR_TARGET).numpy()
-    x = x - float(np.mean(x))
-    return fade(trim(x, SR_TARGET), SR_TARGET)
+def atempo(x, sr, factor):
+    """ffmpeg atempo keeps pitch. No resampling: the rate stays 24 kHz."""
+    tmp_in, tmp_out = "samples/_a_in.wav", "samples/_a_out.wav"
+    import torch
+    import torchaudio
+    torchaudio.save(tmp_in, torch.from_numpy(x).unsqueeze(0), sr)
+    rc, _, err = sh(f'ffmpeg -y -hide_banner -loglevel error -i {tmp_in} -filter:a atempo={factor} -ar {sr} {tmp_out}')
+    if rc != 0:
+        raise RuntimeError("atempo failed: " + err[-200:])
+    y, sr2 = torchaudio.load(tmp_out)
+    os.remove(tmp_in)
+    os.remove(tmp_out)
+    return np.squeeze(y.numpy()).astype(np.float32), sr2
 
 
-def build(segments, name):
-    gap = np.zeros(int(SR_TARGET * GAP_MS / 1000.0), dtype=np.float32)
+def build(segments, scene_ends, name, sr=SR_TARGET):
     parts, starts = [], []
     for i, s in enumerate(segments):
         if i:
-            parts.append(gap)
+            gap_ms = GAP_SCENE_MS if i in scene_ends else GAP_SENTENCE_MS
+            parts.append(np.zeros(int(sr * gap_ms / 1000.0), dtype=np.float32))
         starts.append(sum(p.size for p in parts))
         parts.append(s)
     audio = np.clip(np.concatenate(parts), -1.0, 1.0)
 
-    # join check: last 300 ms of speech before the gap vs first 300 ms after it
-    win = int(SR_TARGET * 0.3)
-    glen = gap.size
+    win = int(sr * 0.3)
     joins = []
-    for b in starts[1:]:
-        before = audio[max(0, b - glen - win): max(0, b - glen)]
-        after = audio[b: b + win]
+    for i in range(1, len(segments)):
+        before = segments[i - 1][-win:]
+        after = segments[i][:win]
         rb, ra = rms_db(before), rms_db(after)
-        joins.append({
-            "at_s": round(b / SR_TARGET, 2),
-            "before_db": rb,
-            "after_db": ra,
-            "delta_db": None if (rb is None or ra is None) else round(abs(ra - rb), 2),
-        })
+        joins.append({"at_s": round(starts[i] / sr, 2), "before_db": rb, "after_db": ra,
+                      "delta_db": None if (rb is None or ra is None) else round(abs(ra - rb), 2)})
 
-    wav = f"{OUT}/chatterbox-{name}.wav"
     import torch
     import torchaudio
-    torchaudio.save(wav, torch.from_numpy(audio).unsqueeze(0), SR_TARGET)
+    wav = f"{OUT}/chatterbox-{name}.wav"
+    torchaudio.save(wav, torch.from_numpy(audio).unsqueeze(0), sr)
     mp3 = f"{OUT}/chatterbox-{name}.mp3"
     ok, measured = loudnorm_two_pass(wav, mp3)
     return {
         "name": name,
-        "segments": len(segments),
-        "audio_s": round(audio.size / float(SR_TARGET), 3),
+        "audio_s": round(audio.size / float(sr), 3),
         "joins": joins,
-        "join_delta_db_max": max([j["delta_db"] for j in joins if j["delta_db"] is not None] or [0]),
         "loudness_before": measured,
         "normalised": ok,
         "mp3_s": ffprobe_duration(mp3) if ok else None,
@@ -202,10 +195,12 @@ def main():
         "python": platform.python_version(),
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "settings": dict(GEN_KW),
-        "gap_ms": GAP_MS,
+        "gap_sentence_ms": GAP_SENTENCE_MS,
+        "gap_scene_ms": GAP_SCENE_MS,
         "fade_ms": FADE_MS,
         "trim_db": TRIM_DB,
         "target_rms_db": TARGET_RMS_DB,
+        "atempo": ATEMPO,
         "seed": SEED,
     }
     t0 = time.time()
@@ -226,55 +221,48 @@ def main():
     info["load_peak_rss_mb"] = peak_rss_mb()
     print(f"model loaded in {info['load_s']}s threads={info['threads']}")
 
-    def synth(text):
-        wav = model.generate(text, **GEN_KW)
-        if hasattr(wav, "detach"):
-            wav = wav.detach().cpu().numpy()
-        return np.squeeze(np.asarray(wav, dtype=np.float32))
-
-    # ---------- variant B: one call per sentence ----------
-    t_b = time.time()
-    seg_b, rows_b = [], []
+    sr = model.sr
+    raw_segments, rows = [], []
+    t_gen = time.time()
     for i, s in enumerate(SENTENCES):
         st = time.time()
-        x = synth(s)
-        raw = len(x) / float(model.sr)
-        y = gain_to(clean_segment(x, model.sr))
-        seg_b.append(y)
-        rows_b.append({"i": i, "chars": len(s), "gen_s": round(time.time() - st, 1),
-                       "raw_s": round(raw, 2), "kept_s": round(len(y) / SR_TARGET, 2),
-                       "trimmed_ms": round((raw - len(y) / SR_TARGET) * 1000), "rms_db": rms_db(y)})
-        print(f"B[{i + 1}/{len(SENTENCES)}] {time.time() - st:.1f}s raw={raw:.2f} kept={len(y) / SR_TARGET:.2f}")
-    info["B_gen_s"] = round(time.time() - t_b, 1)
-    info["B_segments"] = rows_b
-    info["B"] = build(seg_b, "sentences-clean")
+        wav = model.generate(s, **GEN_KW)
+        if hasattr(wav, "detach"):
+            wav = wav.detach().cpu().numpy()
+        x = np.squeeze(np.asarray(wav, dtype=np.float32))
+        raw_s = len(x) / float(sr)
+        x = x - float(np.mean(x))
+        x = trim(x, sr)
+        rows.append({"i": i, "chars": len(s), "gen_s": round(time.time() - st, 1),
+                     "raw_s": round(raw_s, 2), "trimmed_ms": round((raw_s - len(x) / float(sr)) * 1000)})
+        raw_segments.append(x)
+        print(f"[{i + 1}/{len(SENTENCES)}] {time.time() - st:.1f}s raw={raw_s:.2f} kept={len(x) / float(sr):.2f}")
+    info["gen_total_s"] = round(time.time() - t_gen, 1)
+    info["gen_peak_rss_mb"] = peak_rss_mb()
+    info["segments"] = rows
 
-    # ---------- variant C: one call per scene block ----------
-    t_c = time.time()
-    seg_c, rows_c, pos = [], [], 0
-    for si, n in enumerate(SCENE_SPLIT):
-        text = " ".join(SENTENCES[pos:pos + n])
-        pos += n
-        st = time.time()
-        x = synth(text)
-        raw = len(x) / float(model.sr)
-        y = gain_to(clean_segment(x, model.sr))
-        seg_c.append(y)
-        rows_c.append({"scene": si, "chars": len(text), "gen_s": round(time.time() - st, 1),
-                       "raw_s": round(raw, 2), "kept_s": round(len(y) / SR_TARGET, 2),
-                       "trimmed_ms": round((raw - len(y) / SR_TARGET) * 1000), "rms_db": rms_db(y)})
-        print(f"C[{si + 1}/{len(SCENE_SPLIT)}] {time.time() - st:.1f}s raw={raw:.2f} kept={len(y) / SR_TARGET:.2f}")
-    info["C_gen_s"] = round(time.time() - t_c, 1)
-    info["C_segments"] = rows_c
-    info["C"] = build(seg_c, "scenes-clean")
+    # ---------- B1: longer pauses only ----------
+    t_b1 = time.time()
+    seg_b1 = [fade(gain_to(s), sr) for s in raw_segments]
+    info["B1_build_s"] = round(time.time() - t_b1, 1)
+    info["B1"] = build(seg_b1, SCENE_ENDS, "b1")
+
+    # ---------- B2: longer pauses + atempo 0.95 ----------
+    t_b2 = time.time()
+    seg_b2, slowed = [], []
+    for i, s in enumerate(raw_segments):
+        y, sr2 = atempo(s, sr, ATEMPO)
+        slowed.append({"i": i, "before_s": round(len(s) / float(sr), 2), "after_s": round(len(y) / float(sr2), 2)})
+        seg_b2.append(fade(gain_to(y), sr2))
+    info["B2_build_s"] = round(time.time() - t_b2, 1)
+    info["B2_segments"] = slowed
+    info["B2"] = build(seg_b2, SCENE_ENDS, "b2", sr=sr2)
 
     info["total_wall_s"] = round(time.time() - t0, 1)
-    info["gen_total_s"] = round(info["B_gen_s"] + info["C_gen_s"], 1)
     info["peak_rss_mb"] = peak_rss_mb()
-    info["rtf_B"] = round(info["B_gen_s"] / info["B"]["audio_s"], 2) if info["B"]["audio_s"] else None
-    info["rtf_C"] = round(info["C_gen_s"] / info["C"]["audio_s"], 2) if info["C"]["audio_s"] else None
+    info["rtf_gen"] = round(info["gen_total_s"] / info["B1"]["audio_s"], 2) if info["B1"]["audio_s"] else None
 
-    json.dump(info, open(f"{OUT}/bench-v3.json", "w"), ensure_ascii=False, indent=2)
+    json.dump(info, open(f"{OUT}/bench-v4.json", "w"), ensure_ascii=False, indent=2)
     print(json.dumps(info, ensure_ascii=False, indent=2))
     return 0
 
